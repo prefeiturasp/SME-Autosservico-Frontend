@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/bff.server", () => ({ bffGet: vi.fn() }));
 
 import { bffGet } from "@/lib/bff.server";
+import { MetricaEmPreparoError } from "@/lib/metricaEmPreparo";
 import {
   fetchFrequencias,
   fetchSondagens,
@@ -42,13 +43,29 @@ describe("fetchFrequencias", () => {
     });
   });
 
-  it("cai para 0 quando o bloco vem null", async () => {
-    mockBffGet.mockResolvedValue({ frequencias: null });
+  it("bloco null com o restante coletado vira erro, não zeros", async () => {
+    mockBffGet.mockResolvedValue({
+      atualizado_em: "2026-11-24T10:00:00-03:00",
+      frequencias: null,
+    });
 
-    const res = await fetchFrequencias(2026, 2);
+    await expect(fetchFrequencias(2026, 2)).rejects.toThrow(
+      "Frequências do SGP indisponível no momento",
+    );
+  });
+});
 
-    expect(res.items.map((i) => i.value)).toEqual([0, 0]);
-    expect(res.progressPercentage).toBe(0);
+describe("cache do BFF frio", () => {
+  it.each([
+    ["frequências", () => fetchFrequencias(2026, 2)],
+    ["sondagens", () => fetchSondagens(2026, 2)],
+    ["usuários", () => fetchUsuariosAcessoAtivo(2026, 2)],
+    ["fechamento", () => fetchAcompanhamentoFechamento(FUND_MEDIO)],
+    ["conselho", () => fetchConselhoDeClasse(FUND_MEDIO)],
+  ])("sem atualizado_em, %s fica em preparo", async (_, buscar) => {
+    mockBffGet.mockResolvedValue({ atualizado_em: null });
+
+    await expect(buscar()).rejects.toBeInstanceOf(MetricaEmPreparoError);
   });
 });
 
@@ -68,14 +85,14 @@ describe("fetchSondagens", () => {
     expect(res.progressPercentage).toBe(46.3);
   });
 
-  it("percentual 0 quando não há esperadas", async () => {
+  it("sem sondagem esperada devolve itens vazios", async () => {
     mockBffGet.mockResolvedValue({
       sondagens: { realizadas: 0, esperadas: 0 },
     });
 
     const res = await fetchSondagens(2026, 2);
 
-    expect(res.progressPercentage).toBe(0);
+    expect(res).toEqual({ items: [], progressPercentage: 0 });
   });
 });
 
@@ -133,16 +150,30 @@ describe("fetchAcompanhamentoFechamento", () => {
     ]);
   });
 
-  it("usa 0 (e 0%) quando o bloco vem null", async () => {
+  it("bloco null vira erro", async () => {
     mockBffGet.mockResolvedValue({ fechamento: null });
 
-    const res = await fetchAcompanhamentoFechamento(FUND_MEDIO);
-
-    expect(mockBffGet).toHaveBeenCalledWith(
-      "/api/v1/sgp/metricas/?ano_letivo=2026&bimestre=2&segmento=fundamental_medio",
+    await expect(fetchAcompanhamentoFechamento(FUND_MEDIO)).rejects.toThrow(
+      "Fechamento do SGP indisponível no momento",
     );
-    expect(res.itens.every((i) => i.value === 0 && i.percentage === 0)).toBe(true);
-    expect(res.porDre).toEqual([]);
+  });
+
+  it("sem fechamento esperado no período devolve listas vazias", async () => {
+    mockBffGet.mockResolvedValue({
+      fechamento: {
+        esperado: 0,
+        nao_iniciados: 0,
+        processado_sucesso: 0,
+        processado_pendencias: 0,
+        processado_erro: 0,
+        por_dre: [],
+      },
+    });
+
+    expect(await fetchAcompanhamentoFechamento(FUND_MEDIO)).toEqual({
+      itens: [],
+      porDre: [],
+    });
   });
 });
 
@@ -232,16 +263,12 @@ describe("fetchUsuariosAcessoAtivo", () => {
     });
   });
 
-  it("cai para 0/on-average quando usuários vem null", async () => {
+  it("bloco null vira erro", async () => {
     mockBffGet.mockResolvedValue({ usuarios: null });
 
-    const res = await fetchUsuariosAcessoAtivo(2026, 2);
-
-    expect(res).toEqual({
-      activeCount: 0,
-      trend: "on-average",
-      trendLabel: "0 novos nos últimos 30 dias",
-    });
+    await expect(fetchUsuariosAcessoAtivo(2026, 2)).rejects.toThrow(
+      "Usuários do SGP indisponível no momento",
+    );
   });
 });
 

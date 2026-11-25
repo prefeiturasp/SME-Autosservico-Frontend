@@ -26,6 +26,7 @@ export default function SondagensRealizadasCard({ systemName, className }: Props
       isError={isError}
       onRetry={() => refetch()}
       errorMessage="Não foi possível carregar as sondagens realizadas."
+      emptyMessage="Sem sondagens previstas para o bimestre."
       items={data?.items}
       progressPercentage={data?.progressPercentage}
       action={<BimestreSelect value={bimestre} onChange={setBimestre} />}

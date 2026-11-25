@@ -66,7 +66,7 @@ describe("<ControleAcessosKpis />", () => {
     expect(screen.getByTestId("tooltip-tempo")).toHaveTextContent(/teste sintético/);
   });
 
-  it("com o cache frio, avisa que aguarda os dados", () => {
+  it("com o cache frio, segue no skeleton", () => {
     mockQueryResult = {
       ...mockQueryResult,
       data: {
@@ -78,11 +78,10 @@ describe("<ControleAcessosKpis />", () => {
         tempoEspera: null,
       },
     };
-    render(<ControleAcessosKpis systemName="SGP" />);
+    const { container } = render(<ControleAcessosKpis systemName="SGP" />);
 
-    expect(
-      screen.getAllByText("Aguardando os dados do controle de acessos."),
-    ).toHaveLength(4);
+    expect(container.querySelectorAll(".animate-pulse")).toHaveLength(8);
+    expect(screen.queryByRole("button", { name: /Tentar novamente/ })).toBeNull();
   });
 
   it("erro mostra a mensagem e tenta de novo", async () => {

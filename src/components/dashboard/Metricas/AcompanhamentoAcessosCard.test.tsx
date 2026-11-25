@@ -21,7 +21,6 @@ type MockQueryResult = {
 
 let mockQueryResult: MockQueryResult;
 let ultimaGranularidade: string | undefined;
-
 vi.mock("@/hooks/useControleAcessosSgp", () => ({
   useSerieAcessosSgp: ({ granularidade }: { granularidade: string }) => {
     ultimaGranularidade = granularidade;
@@ -34,8 +33,8 @@ import AcompanhamentoAcessosCard from "./AcompanhamentoAcessosCard";
 const SERIE: SerieAcessosSgpResponse = {
   granularidade: "hora",
   pontos: [
-    { label: "08:00", total: 5100, emFilaMax: 100, filaAtiva: true },
-    { label: "09:00", total: 4000, emFilaMax: 0, filaAtiva: false },
+    { label: "08:00", total: 5100, emFilaMax: 100, filaAtiva: true, limite: 5000 },
+    { label: "09:00", total: 4000, emFilaMax: 0, filaAtiva: false, limite: 7200 },
   ],
 };
 
@@ -70,16 +69,17 @@ describe("<AcompanhamentoAcessosCard />", () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("série vazia (cache frio) avisa que aguarda os dados", () => {
+  it("série vazia (cache frio) segue no skeleton", () => {
     mockQueryResult = {
       ...mockQueryResult,
       data: { granularidade: "hora", pontos: [] },
     };
     render(<AcompanhamentoAcessosCard systemName="SGP" />);
-    expect(screen.getByText("Aguardando os dados de acessos.")).toBeInTheDocument();
+    expect(screen.getByTestId("skeleton")).toBeInTheDocument();
+    expect(screen.queryByTestId("line-chart")).not.toBeInTheDocument();
   });
 
-  it("desenha a linha, marca a fila em vermelho e mostra o tooltip", () => {
+  it("desenha os acessos e o limite da fila, com o pico no tooltip", () => {
     mockQueryResult = { ...mockQueryResult, data: SERIE };
     const { container } = render(<AcompanhamentoAcessosCard systemName="SGP" />);
 
@@ -90,8 +90,13 @@ describe("<AcompanhamentoAcessosCard />", () => {
     expect(pontos[1]).toHaveAttribute("fill", "#3B82F6");
     expect(screen.getByTestId("y-tick")).toHaveTextContent("6 mil");
     const tooltip = screen.getByTestId("chart-tooltip");
-    expect(tooltip).toHaveTextContent("Total de acessos: 5.100");
-    expect(tooltip).toHaveTextContent("Fila ativa (máx. 100 em espera)");
+    expect(tooltip).toHaveTextContent("Pico máximo de acessos: 5.100");
+    expect(tooltip).not.toHaveTextContent("Fila ativa");
+    const linhas = screen.getAllByTestId("line");
+    expect(linhas.map((l) => l.getAttribute("data-key"))).toEqual([
+      "total",
+      "limite",
+    ]);
     expect(screen.getByText("Ativação da fila de espera")).toBeInTheDocument();
   });
 

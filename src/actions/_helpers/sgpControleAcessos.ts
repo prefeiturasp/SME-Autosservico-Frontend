@@ -33,6 +33,7 @@ type SerieAcessosBff = {
         total: number;
         em_fila_max: number;
         fila_ativa: boolean;
+        limite?: number | null;
     }>;
 };
 
@@ -100,6 +101,7 @@ export async function fetchSerieAcessos(
             total: ponto.total,
             emFilaMax: ponto.em_fila_max,
             filaAtiva: ponto.fila_ativa,
+            limite: ponto.limite ?? null,
         })),
     };
 }

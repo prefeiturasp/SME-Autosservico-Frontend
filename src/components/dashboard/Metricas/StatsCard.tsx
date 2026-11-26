@@ -14,6 +14,7 @@ type Props = {
     readonly isError?: boolean;
     readonly onRetry?: () => void;
     readonly errorMessage?: string;
+    readonly emptyMessage?: string;
     readonly items?: StatItem[];
     readonly action?: React.ReactNode;
     readonly bare?: boolean;
@@ -29,6 +30,7 @@ export default function StatsCard({
     isError,
     onRetry,
     errorMessage = "Não foi possível carregar os dados.",
+    emptyMessage,
     items,
     action,
     bare,
@@ -53,6 +55,10 @@ export default function StatsCard({
             return (
                 <MetricasErrorState message={errorMessage} onRetry={onRetry} />
             );
+        }
+
+        if (items.length === 0 && emptyMessage) {
+            return <MetricasMessage>{emptyMessage}</MetricasMessage>;
         }
 
         return (

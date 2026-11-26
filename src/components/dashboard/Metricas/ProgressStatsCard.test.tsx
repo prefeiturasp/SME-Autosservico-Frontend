@@ -64,6 +64,23 @@ describe("<ProgressStatsCard />", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
+  it("sem itens mostra a mensagem de vazio, sem a barra", () => {
+    render(
+      <ProgressStatsCard
+        title="Sondagens realizadas"
+        systemName="SGP"
+        items={[]}
+        progressPercentage={0}
+        emptyMessage="Sem sondagens previstas para o bimestre."
+      />,
+    );
+
+    expect(
+      screen.getByText("Sem sondagens previstas para o bimestre."),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("progress-stats-fill")).toBeNull();
+  });
+
   it("percentual <= 100 mostra só o segmento azul-marinho, sem o segmento laranja", () => {
     render(
       <ProgressStatsCard

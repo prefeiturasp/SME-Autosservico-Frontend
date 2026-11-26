@@ -16,6 +16,7 @@ type Props = {
     readonly isError?: boolean;
     readonly onRetry?: () => void;
     readonly errorMessage?: string;
+    readonly emptyMessage?: string;
     readonly items?: StatItem[];
     readonly progressPercentage?: number;
     readonly action?: React.ReactNode;
@@ -42,6 +43,7 @@ export default function ProgressStatsCard({
     isError,
     onRetry,
     errorMessage = "Não foi possível carregar os dados.",
+    emptyMessage,
     items,
     progressPercentage,
     action,
@@ -70,6 +72,10 @@ export default function ProgressStatsCard({
             return (
                 <MetricasErrorState message={errorMessage} onRetry={onRetry} />
             );
+        }
+
+        if (items.length === 0 && emptyMessage) {
+            return <MetricasMessage>{emptyMessage}</MetricasMessage>;
         }
 
         const isOverLimit = progressPercentage > 100;

@@ -14,6 +14,13 @@ const STATUS_OPORTUNIDADES = [
   'Contratações efetivadas'
 ]
 
+const INDICADORES_BENS_FISICOS = [
+  'Usuários com acesso ativo',
+  'Usuários únicos por dia',
+  'Cadastro de bens',
+  'Bens cadastrados por unidade administrativa'
+]
+
 const localizarTitulo = (titulo) =>
   cy.contains(titulo, { timeout: 20000, matchCase: false }).should('be.visible')
 
@@ -144,4 +151,19 @@ Then('devo visualizar o filtro de mês na tabela {string}', (titulo) => {
 
 Then('devo visualizar os indicadores de oportunidades e recrutamento', () => {
   STATUS_OPORTUNIDADES.forEach(localizarTitulo)
+})
+
+Then('devo visualizar os indicadores de bens físicos', () => {
+  INDICADORES_BENS_FISICOS.forEach(localizarTitulo)
+})
+
+Then('devo visualizar a tabela de bens cadastrados por unidade administrativa', () => {
+  localizarTitulo('Bens cadastrados por unidade administrativa')
+  cy.contains('thead', 'Unidade administrativa', { timeout: 20000 })
+    .should('be.visible')
+  cy.contains('thead', 'Bens cadastrados', { timeout: 20000 })
+    .should('be.visible')
+  cy.get('tbody tr', { timeout: 20000 })
+    .filter(':visible')
+    .should('have.length.at.least', 1)
 })

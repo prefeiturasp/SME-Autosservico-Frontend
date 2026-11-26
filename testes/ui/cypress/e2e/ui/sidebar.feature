@@ -41,3 +41,15 @@ Funcionalidade: Sidebar - SME AutoServiço
     E o sistema "GIPE" deve estar selecionado
     E devo visualizar a instrução "Selecione um sistema para visualizar as informações"
     E devo visualizar os indicadores de acesso
+
+  Cenário: Acessar a tela de métricas da COSERV
+    Quando clico no item "COSERV" do sidebar
+    Então o item "COSERV" deve estar ativo no sidebar
+    E o cabeçalho do dashboard deve exibir "Coordenadoria de Contratos de Serviços e Fornecimento [COSERV]"
+    Quando acesso a aba "Métricas" do dashboard
+    Então a aba "Métricas" deve estar ativa
+    E devo visualizar o seletor "Sistema"
+    E o sistema "Bens Físicos" deve estar selecionado
+    E devo visualizar a instrução "Selecione um sistema para visualizar as informações"
+    E devo visualizar os indicadores de bens físicos
+    E devo visualizar a tabela de bens cadastrados por unidade administrativa

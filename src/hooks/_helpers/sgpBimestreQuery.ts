@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { DEFAULT_BIMESTRE } from "@/types/bimestreOption";
+import {
+  buscarMetrica,
+  useRetentativaEmPreparo,
+} from "./metricaEmPreparoQuery";
 
 export type SgpBimestreOptions = {
   systemName: string;
@@ -18,21 +22,22 @@ export function useSgpBimestreQuery<T>(
   rota: string,
   { systemName, bimestre = DEFAULT_BIMESTRE }: SgpBimestreOptions,
 ) {
+  const retentativa = useRetentativaEmPreparo();
   return useQuery<T>({
     queryKey: [queryKeyPrefix, systemName, bimestre],
     enabled: !!systemName,
     refetchOnWindowFocus: false,
-    queryFn: async () => {
+    ...retentativa,
+    queryFn: () => {
       const [anoLetivo, numeroBimestre] = bimestre.split("-");
       const params = new URLSearchParams({
         ano_letivo: anoLetivo,
         bimestre: numeroBimestre,
       });
-      const res = await fetch(`${rota}?${params}`);
-      if (!res.ok) {
-        throw new Error(`Falha ao buscar métrica do SGP (${queryKeyPrefix})`);
-      }
-      return res.json();
+      return buscarMetrica<T>(
+        `${rota}?${params}`,
+        `Falha ao buscar métrica do SGP (${queryKeyPrefix})`,
+      );
     },
   });
 }

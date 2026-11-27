@@ -1,5 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ActiveAccessUsersResponse } from "@/types/metricas";
+import {
+  buscarMetrica,
+  useRetentativaEmPreparo,
+} from "./_helpers/metricaEmPreparoQuery";
 
 type Options = {
   systemName: string;
@@ -21,20 +25,21 @@ const MOCK_RESPONSE: ActiveAccessUsersResponse = {
 };
 
 export function useActiveAccessUsers({ systemName }: Options) {
+  const retentativa = useRetentativaEmPreparo();
   return useQuery<ActiveAccessUsersResponse>({
     queryKey: ["active-access-users", systemName],
     enabled: !!systemName,
     refetchOnWindowFocus: false,
+    ...retentativa,
     queryFn: async () => {
       const rota = ROTAS_REAIS[systemName];
       if (!rota) {
         return MOCK_RESPONSE;
       }
-      const res = await fetch(rota);
-      if (!res.ok) {
-        throw new Error("Falha ao buscar usuários com acesso ativo");
-      }
-      return res.json();
+      return buscarMetrica<ActiveAccessUsersResponse>(
+        rota,
+        "Falha ao buscar usuários com acesso ativo",
+      );
     },
   });
 }

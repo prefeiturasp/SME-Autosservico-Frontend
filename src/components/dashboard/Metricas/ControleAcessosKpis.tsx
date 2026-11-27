@@ -61,9 +61,10 @@ export default function ControleAcessosKpis({ systemName }: Props) {
     systemName: systemName ?? "",
   });
   const resumo = data ? resumirControleAcessos(data) : undefined;
-  const errorMessage = isError
-    ? "Não foi possível carregar o controle de acessos."
-    : "Aguardando os dados do controle de acessos.";
+  // Sem resumo e sem erro = cache do BFF frio; o hook busca de novo a cada
+  // 5 s, então segue o skeleton em vez de um aviso.
+  const carregando = isLoading || (!isError && !resumo);
+  const errorMessage = "Não foi possível carregar o controle de acessos.";
 
   const card = (
     title: string,
@@ -73,7 +74,7 @@ export default function ControleAcessosKpis({ systemName }: Props) {
     <MetricCard
       title={title}
       systemName={systemName}
-      isLoading={isLoading}
+      isLoading={carregando}
       isError={isError}
       onRetry={() => refetch()}
       errorMessage={errorMessage}

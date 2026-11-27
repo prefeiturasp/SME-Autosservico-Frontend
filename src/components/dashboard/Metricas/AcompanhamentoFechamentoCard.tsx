@@ -32,6 +32,7 @@ export default function AcompanhamentoFechamentoCard({
       isError={isError}
       onRetry={() => refetch()}
       errorMessage="Não foi possível carregar o acompanhamento de fechamento."
+      emptyMessage="Sem fechamentos no período."
       items={data?.itens}
       action={
         <PeriodoSgpSelect

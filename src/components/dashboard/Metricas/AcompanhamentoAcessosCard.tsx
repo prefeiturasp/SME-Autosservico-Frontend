@@ -67,13 +67,9 @@ function TooltipConteudo({ active, payload }: TooltipProps) {
     return (
         <div className="rounded-md border border-[#D8D8D8] bg-white px-3 py-2 text-xs shadow-sm">
             <div className="font-bold text-[#111827]">{ponto.label}</div>
-            <div>Total de acessos: {numberFormatter.format(ponto.total)}</div>
-            {ponto.filaAtiva && (
-                <div className="text-[#970C0C]">
-                    Fila ativa (máx. {numberFormatter.format(ponto.emFilaMax)}{" "}
-                    em espera)
-                </div>
-            )}
+            <div>
+                Pico máximo de acessos: {numberFormatter.format(ponto.total)}
+            </div>
         </div>
     );
 }
@@ -104,12 +100,9 @@ export default function AcompanhamentoAcessosCard({
                 />
             );
         }
+        // Série vazia = cache do BFF frio; o hook busca de novo a cada 5 s.
         if (data.pontos.length === 0) {
-            return (
-                <MetricasMessage>
-                    Aguardando os dados de acessos.
-                </MetricasMessage>
-            );
+            return <Skeleton className="h-[220px] w-full" />;
         }
 
         return (
@@ -142,6 +135,19 @@ export default function AcompanhamentoAcessosCard({
                             stroke={LINE_COLOR}
                             strokeWidth={2}
                             dot={<PontoFila />}
+                            isAnimationActive={false}
+                        />
+                        {/* Limite de conexões configurado em cada ponto (muda
+                            com o tempo): acima dele a fila é ativada. */}
+                        <Line
+                            type="stepAfter"
+                            dataKey="limite"
+                            stroke={FILA_COLOR}
+                            strokeWidth={2}
+                            strokeDasharray="6 4"
+                            dot={false}
+                            activeDot={false}
+                            connectNulls
                             isAnimationActive={false}
                         />
                     </LineChart>

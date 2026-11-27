@@ -21,6 +21,7 @@ export type PontoSerieAcessos = {
   total: number;
   emFilaMax: number;
   filaAtiva: boolean;
+  limite: number | null;
 };
 
 export type SerieAcessosSgpResponse = {

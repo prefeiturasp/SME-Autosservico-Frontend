@@ -59,6 +59,19 @@ describe("<StatsCard />", () => {
     expect(screen.queryByTestId("retry-button")).not.toBeInTheDocument();
   });
 
+  it("sem itens mostra a mensagem de vazio", () => {
+    render(
+      <StatsCard
+        title="Indicador"
+        systemName="SGP"
+        items={[]}
+        emptyMessage="Sem fechamentos no período."
+      />
+    );
+    expect(screen.getByText("Sem fechamentos no período.")).toBeInTheDocument();
+    expect(screen.queryByTestId("stats-card-items")).not.toBeInTheDocument();
+  });
+
   it("sucesso renderiza os itens com valor formatado em pt-BR e label", () => {
     render(
       <StatsCard

@@ -84,6 +84,7 @@ When('clico no item {string} do sidebar', (item) => {
     COPLAN: SIDEBAR.MENU.COPLAN,
     COTIC: SIDEBAR.MENU.COTIC,
     COGEP: SIDEBAR.MENU.COGEP,
+    COSERV: SIDEBAR.MENU.COSERV,
     GIPE: SIDEBAR.MENU.GIPE
   }
 
@@ -108,6 +109,7 @@ Then('o item {string} deve estar ativo no sidebar', (item) => {
     COPLAN: SIDEBAR.MENU.COPLAN,
     COTIC: SIDEBAR.MENU.COTIC,
     COGEP: SIDEBAR.MENU.COGEP,
+    COSERV: SIDEBAR.MENU.COSERV,
     GIPE: SIDEBAR.MENU.GIPE
   }
 

@@ -648,6 +648,24 @@ describe("Dashboard page", () => {
         ).not.toBeInTheDocument();
     });
 
+    test("exibe a aba Métricas para Bens Físicos", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: {
+                ...mockStoreState.activeProject,
+                nome: "Bens Físicos",
+            },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        expect(screen.getByTestId("bens-fisicos-section")).toHaveTextContent(
+            "Bens Físicos",
+        );
+    });
+
     test("exibe a aba Métricas com os cards mockados quando o projeto ativo é o SigPAE", () => {
         mockStoreState = {
             ...mockStoreState,

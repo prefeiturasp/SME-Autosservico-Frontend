@@ -1,6 +1,7 @@
 import "server-only";
 
 import { bffGet } from "@/lib/bff.server";
+import { MetricaEmPreparoError } from "@/lib/metricaEmPreparo";
 import {
     BIMESTRES_POR_SEGMENTO,
     codificarPeriodoSgp,
@@ -146,7 +147,21 @@ async function obterMetricas(filtro: SgpFiltroPeriodo): Promise<MetricasSgp> {
     if (filtro.semestre !== null) {
         params.set("semestre", String(filtro.semestre));
     }
-    return bffGet<MetricasSgp>(`${CAMINHO_METRICAS}?${params}`);
+    const metricas = await bffGet<MetricasSgp>(`${CAMINHO_METRICAS}?${params}`);
+    // Sem `atualizado_em` o BFF ainda está coletando (cache frio).
+    if (metricas.atualizado_em === null) {
+        throw new MetricaEmPreparoError();
+    }
+    return metricas;
+}
+
+// Bloco nulo com o restante coletado = falha só daquele bloco: vira erro no
+// card, não zeros.
+function exigirBloco<T>(bloco: T | null | undefined, nome: string): T {
+    if (bloco == null) {
+        throw new Error(`${nome} do SGP indisponível no momento`);
+    }
+    return bloco;
 }
 
 function filtroSemSegmento(
@@ -169,23 +184,25 @@ export async function fetchFrequencias(
     anoLetivo: number,
     bimestre: number,
 ): Promise<ProgressStatsResponse> {
-    const { frequencias } = await obterMetricas(
-        filtroSemSegmento(anoLetivo, bimestre),
+    const frequencias = exigirBloco(
+        (await obterMetricas(filtroSemSegmento(anoLetivo, bimestre)))
+            .frequencias,
+        "Frequências",
     );
     return {
         items: [
             {
                 label: "Lançadas",
-                value: frequencias?.lancadas ?? 0,
+                value: frequencias.lancadas ?? 0,
                 variant: "neutral",
             },
             {
                 label: "Esperadas",
-                value: frequencias?.esperadas ?? 0,
+                value: frequencias.esperadas ?? 0,
                 variant: "muted",
             },
         ],
-        progressPercentage: frequencias?.percentual ?? 0,
+        progressPercentage: frequencias.percentual ?? 0,
     };
 }
 
@@ -193,11 +210,17 @@ export async function fetchSondagens(
     anoLetivo: number,
     bimestre: number,
 ): Promise<ProgressStatsResponse> {
-    const { sondagens } = await obterMetricas(
-        filtroSemSegmento(anoLetivo, bimestre),
+    const sondagens = exigirBloco(
+        (await obterMetricas(filtroSemSegmento(anoLetivo, bimestre)))
+            .sondagens,
+        "Sondagens",
     );
-    const realizadas = sondagens?.realizadas ?? 0;
-    const esperadas = sondagens?.esperadas ?? 0;
+    const realizadas = sondagens.realizadas ?? 0;
+    const esperadas = sondagens.esperadas ?? 0;
+    // Sem sondagem prevista no período: o card avisa, em vez de "0 de 0".
+    if (esperadas === 0) {
+        return { items: [], progressPercentage: 0 };
+    }
     return {
         items: [
             {
@@ -211,10 +234,7 @@ export async function fetchSondagens(
                 variant: "muted",
             },
         ],
-        progressPercentage:
-            esperadas > 0
-                ? Math.round((realizadas / esperadas) * 1000) / 10
-                : 0,
+        progressPercentage: Math.round((realizadas / esperadas) * 1000) / 10,
     };
 }
 
@@ -244,9 +264,17 @@ const FECHAMENTO_ITENS: ReadonlyArray<{
 export async function fetchAcompanhamentoFechamento(
     filtro: SgpFiltroPeriodo,
 ): Promise<AcompanhamentoFechamentoResponse> {
-    const { fechamento } = await obterMetricas(filtro);
-    const esperado = fechamento?.esperado ?? 0;
-    const naoIniciados = fechamento?.nao_iniciados ?? 0;
+    const fechamento = exigirBloco(
+        (await obterMetricas(filtro)).fechamento,
+        "Fechamento",
+    );
+    const esperado = fechamento.esperado ?? 0;
+    const naoIniciados = fechamento.nao_iniciados ?? 0;
+    // Nenhum fechamento consolidado no período (ex.: bimestre em curso): o
+    // card avisa, em vez de mostrar tudo zerado.
+    if (esperado === 0) {
+        return { itens: [], porDre: [] };
+    }
     return {
         itens: [
             {
@@ -257,12 +285,12 @@ export async function fetchAcompanhamentoFechamento(
             },
             ...FECHAMENTO_ITENS.map(({ chave, label, variant }) => ({
                 label,
-                value: fechamento?.[chave] ?? 0,
+                value: fechamento[chave] ?? 0,
                 variant,
-                percentage: percentual(fechamento?.[chave] ?? 0, esperado),
+                percentage: percentual(fechamento[chave] ?? 0, esperado),
             })),
         ],
-        porDre: (fechamento?.por_dre ?? []).map((linha) => ({
+        porDre: fechamento.por_dre.map((linha) => ({
             dre: linha.dre,
             previsto: linha.previsto,
             naoIniciados: linha.nao_iniciados,
@@ -290,9 +318,12 @@ const CONSELHO_ITENS: ReadonlyArray<{
 export async function fetchConselhoDeClasse(
     filtro: SgpFiltroPeriodo,
 ): Promise<StatItem[]> {
-    const { conselho_classe } = await obterMetricas(filtro);
-    const esperado = conselho_classe?.esperado ?? 0;
-    const naoIniciados = conselho_classe?.nao_iniciados ?? 0;
+    const conselho = exigirBloco(
+        (await obterMetricas(filtro)).conselho_classe,
+        "Conselho de classe",
+    );
+    const esperado = conselho.esperado ?? 0;
+    const naoIniciados = conselho.nao_iniciados ?? 0;
     return [
         {
             label: "Esperados para o período",
@@ -302,9 +333,9 @@ export async function fetchConselhoDeClasse(
         },
         ...CONSELHO_ITENS.map(({ chave, label, variant }) => ({
             label,
-            value: conselho_classe?.[chave] ?? 0,
+            value: conselho[chave] ?? 0,
             variant,
-            percentage: percentual(conselho_classe?.[chave] ?? 0, esperado),
+            percentage: percentual(conselho[chave] ?? 0, esperado),
         })),
     ];
 }
@@ -332,12 +363,13 @@ export async function fetchUsuariosAcessoAtivo(
     anoLetivo: number,
     bimestre: number,
 ): Promise<ActiveAccessUsersResponse> {
-    const { usuarios } = await obterMetricas(
-        filtroSemSegmento(anoLetivo, bimestre),
+    const usuarios = exigirBloco(
+        (await obterMetricas(filtroSemSegmento(anoLetivo, bimestre))).usuarios,
+        "Usuários",
     );
-    const novos = usuarios?.com_acesso_ativo?.variacao_30_dias ?? 0;
+    const novos = usuarios.com_acesso_ativo?.variacao_30_dias ?? 0;
     return {
-        activeCount: usuarios?.com_acesso_ativo?.valor ?? 0,
+        activeCount: usuarios.com_acesso_ativo?.valor ?? 0,
         trend: novos > 0 ? "above" : "on-average",
         trendLabel: `${novos} novos nos últimos 30 dias`,
     };

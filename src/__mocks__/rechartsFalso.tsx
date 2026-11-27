@@ -84,10 +84,16 @@ function MockLabelList({
     );
 }
 
-function MockLine({ dot }: { readonly dot?: React.ReactElement }) {
+function MockLine({
+    dot,
+    dataKey,
+}: {
+    readonly dot?: React.ReactElement | false;
+    readonly dataKey?: string;
+}) {
     const dados = useContext(DadosContext);
     return (
-        <svg data-testid="line">
+        <svg data-testid="line" data-key={dataKey}>
             {dot &&
                 dados.map((ponto, indice) =>
                     React.cloneElement(dot, {

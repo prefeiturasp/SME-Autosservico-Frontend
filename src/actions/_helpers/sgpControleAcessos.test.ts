@@ -85,7 +85,7 @@ describe("fetchSerieAcessos", () => {
     );
     expect(res).toEqual({
       granularidade,
-      pontos: [{ label, total: 5100, emFilaMax: 100, filaAtiva: true }],
+      pontos: [{ label, total: 5100, emFilaMax: 100, filaAtiva: true, limite: null }],
     });
   });
 });
@@ -95,5 +95,21 @@ describe("resolverGranularidade", () => {
     expect(resolverGranularidade(new URLSearchParams("granularidade=mes"))).toBe("mes");
     expect(resolverGranularidade(new URLSearchParams("granularidade=semana"))).toBe("hora");
     expect(resolverGranularidade(new URLSearchParams())).toBe("hora");
+  });
+});
+
+describe("fetchSerieAcessos - limite", () => {
+  it("repassa o limite configurado de cada ponto", async () => {
+    mockBffGet.mockResolvedValue({
+      granularidade: "dia",
+      atualizado_em: null,
+      pontos: [
+        { inicio: "2026-11-03T00:00:00-03:00", total: 4000, em_fila_max: 0, fila_ativa: false, limite: 6000 },
+      ],
+    });
+
+    const res = await fetchSerieAcessos("dia");
+
+    expect(res.pontos[0].limite).toBe(6000);
   });
 });

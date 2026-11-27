@@ -1,5 +1,9 @@
 import { decodificarPeriodoSgp } from "@/lib/sgpPeriodo";
 import { useQuery } from "@tanstack/react-query";
+import {
+    buscarMetrica,
+    useRetentativaEmPreparo,
+} from "./metricaEmPreparoQuery";
 
 export type SgpPeriodoOptions = {
     systemName: string;
@@ -12,11 +16,13 @@ export function useSgpPeriodoQuery<T>(
     { systemName, periodo }: SgpPeriodoOptions,
 ) {
     const filtro = periodo ? decodificarPeriodoSgp(periodo) : undefined;
+    const retentativa = useRetentativaEmPreparo();
     return useQuery<T>({
         queryKey: [queryKeyPrefix, systemName, periodo],
         enabled: !!systemName && !!filtro,
         refetchOnWindowFocus: false,
-        queryFn: async () => {
+        ...retentativa,
+        queryFn: () => {
             const params = new URLSearchParams({
                 ano_letivo: String(filtro?.anoLetivo),
                 bimestre: String(filtro?.bimestre),
@@ -24,13 +30,10 @@ export function useSgpPeriodoQuery<T>(
             });
             if (filtro?.semestre)
                 params.set("semestre", String(filtro.semestre));
-            const res = await fetch(`${rota}?${params}`);
-            if (!res.ok) {
-                throw new Error(
-                    `Falha ao buscar métrica do SGP (${queryKeyPrefix})`,
-                );
-            }
-            return res.json();
+            return buscarMetrica<T>(
+                `${rota}?${params}`,
+                `Falha ao buscar métrica do SGP (${queryKeyPrefix})`,
+            );
         },
     });
 }

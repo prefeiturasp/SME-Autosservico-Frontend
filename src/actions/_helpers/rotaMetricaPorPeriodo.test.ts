@@ -7,6 +7,7 @@ vi.mock("@/actions/_helpers/sgpMetricas", () => ({
 }));
 
 import { auth } from "@/lib/auth";
+import { MetricaEmPreparoError } from "@/lib/metricaEmPreparo";
 import {
   criarRotaMetrica,
   criarRotaMetricaPorPeriodo,
@@ -62,6 +63,19 @@ describe("criarRotaMetrica", () => {
 
     expect(res.status).toBe(500);
     expect((await res.json()).error).toBe("boom");
+  });
+
+  it("retorna 202 com o cache do BFF frio", async () => {
+    const GET = criarRotaMetrica(
+      () => undefined,
+      () => Promise.reject(new MetricaEmPreparoError()),
+      "Erro padrão",
+    );
+
+    const res = await GET(req);
+
+    expect(res.status).toBe(202);
+    expect(await res.json()).toEqual({ em_preparo: true });
   });
 });
 

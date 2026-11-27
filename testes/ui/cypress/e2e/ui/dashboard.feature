@@ -16,7 +16,7 @@ Funcionalidade: Dashboard
     Então o card de "Disponibilidade do ambiente" deve estar visível
     E o status do ambiente deve ser "Disponível"
     
-@igonore
+@ignore
   Cenário: Validar saúde do servidor
     Então o card de "Saúde do servidor" deve estar visível
     E deve exibir os serviços "Fila" e "API Service"

@@ -19,12 +19,6 @@ export type TodayAccessResponse = {
     trendLabel: string;
 };
 
-export type UesAptasPrestarContasResponse = {
-    count: number;
-    trend: MetricTrend;
-    trendLabel: string;
-};
-
 export type UsersByProfileResponse = {
     codae: number;
     dre: number;
@@ -56,6 +50,7 @@ export type StatItem = {
     format?: "number" | "currency" | "days";
     trend?: MetricTrend;
     trendLabel?: string;
+    percentage?: number;
 };
 
 export type StatsCardResponse = {

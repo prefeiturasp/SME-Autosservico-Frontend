@@ -3,7 +3,7 @@ import { temPermissaoDeAcesso, temPermissaoDeAcessoV2 } from "./validacoes";
 import type { User, Session } from "next-auth";
 import type { JWT } from "next-auth/jwt";
 
-import {PERFIL_NOT_FOUND_ERROR_MESSAGE, PERFIL_NOT_PERMISSION_ERROR_MESSAGE} from "@/const";
+import {PERFIL_NOT_FOUND_ERROR_MESSAGE, PERFIL_NOT_PERMISSION_ERROR_MESSAGE, SISTEMA_AUTOSERVICO} from "@/const";
 
 // Necessário isolar a lógica de autenticação para atingir a cobertura de testes
 export async function authorizeUser(
@@ -47,7 +47,11 @@ export async function authorizeUser(
     const situacaoUsuario = loginResponse.situacaoUsuario;
     const situacaoGrupo = loginResponse.situacaoGrupo;
     const visoes = loginResponse.visoes ?? [];
-    const perfis_por_sistema = loginResponse.perfis_por_sistema ?? [];
+    // Só os perfis do Autosserviço vão para a sessão: o CoreSSO devolve os de todos
+    // os sistemas e o cookie resultante estoura o limite de cabeçalho do proxy.
+    const perfis_por_sistema = (loginResponse.perfis_por_sistema ?? [])
+        .filter((item) => item.sistema === SISTEMA_AUTOSERVICO)
+        .map((item) => ({ ...item, perfis: Array.from(new Set(item.perfis)) }));
     const groups = loginResponse.groups ?? [];
     const given_name = loginResponse.given_name;
     const family_name = loginResponse.family_name;

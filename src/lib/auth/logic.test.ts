@@ -165,6 +165,26 @@ describe("auth/logic", () => {
         });
     });
 
+    it("guarda na sessão só os perfis do Autosserviço, sem repetição", async () => {
+        process.env.NEXT_PUBLIC_AUTH_VERSION = "v1";
+        (Login as unknown as Mock).mockResolvedValueOnce({
+            status: 200,
+            nome: "João Silva",
+            login: "12345678",
+            perfis_por_sistema: [
+                { sistema: 102, perfis: ["SGP - Adm na DRE", "SGP - Adm na DRE"] },
+                { sistema: 1008, perfis: ["COPED", "COTIC", "COPED", "COTIC"] },
+            ],
+        });
+        (temPermissaoDeAcesso as unknown as Mock).mockReturnValueOnce(true);
+
+        const user = await authorizeUser({ rf: "12345678", password: "secret" });
+
+        expect(user?.perfis_por_sistema).toEqual([
+            { sistema: 1008, perfis: ["COPED", "COTIC"] },
+        ]);
+    });
+
     it("happy path v2 (Keycloak) → retorna User normalizado com groups", async () => {
         process.env.NEXT_PUBLIC_AUTH_VERSION = "v2";
         (Login as unknown as Mock).mockResolvedValueOnce({

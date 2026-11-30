@@ -124,7 +124,7 @@ export default function AcompanhamentoAcessosCard({
                             tickLine={false}
                             width={48}
                             ticks={ticks}
-                            domain={[0, ticks[ticks.length - 1]]}
+                            domain={[0, ticks.at(-1) ?? 0]}
                             interval={0}
                             allowDecimals={false}
                             tick={{ fontSize: 12, fill: TICK_COLOR }}

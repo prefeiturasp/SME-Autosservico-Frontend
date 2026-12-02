@@ -5,9 +5,6 @@ import type { SiglaMetricasResponse } from "@/types/siglaMetricas";
 
 type ItemContagem = { label: string; value: number };
 
-// Contrato do BFF (espelha o serializer do Backend, sem downloads e formato
-// dos relatórios, que o SIGLA não registra). Com o cache frio vem o mesmo
-// formato com atualizado_em e os blocos null; obterMetricas barra esse caso.
 type Blocos = {
   convocacao: { criadas: number; em_andamento: number; finalizadas: number };
   candidatos: {
@@ -63,11 +60,6 @@ const contratoCompleto = (contrato: Contrato): contrato is Contrato & Blocos =>
   contrato.atualizado_em !== null &&
   BLOCOS.every((bloco) => contrato[bloco] !== null);
 
-/**
- * Busca o contrato no BFF. Com o cache frio, o BFF devolve o fallback
- * (blocos null) e calcula em background: aqui isso vira erro, a rota
- * responde 500 e o retry do TanStack Query pergunta de novo.
- */
 async function obterMetricas(): Promise<Blocos> {
   const contrato = await bffGet<Contrato>(CAMINHO_METRICAS);
   if (!contratoCompleto(contrato)) {
@@ -79,7 +71,6 @@ async function obterMetricas(): Promise<Blocos> {
 const linhas = (itens: ItemContagem[]): TableRow[] =>
   itens.map(({ label, value }) => ({ label, value }));
 
-/** Os cards da aba Métricas do SIGLA. */
 export async function fetchMetricasSigla(): Promise<SiglaMetricasResponse> {
   const { convocacao, candidatos, vagas, escolhas, gestao, relatorios } =
     await obterMetricas();

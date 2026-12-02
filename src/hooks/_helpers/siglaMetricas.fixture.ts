@@ -1,8 +1,6 @@
 import { vi } from "vitest";
 import type { SiglaMetricasResponse } from "@/types/siglaMetricas";
 
-// Contrato já convertido pela rota /api/sigla/metricas, para os testes dos
-// hooks simularem o fetch.
 export const SIGLA_METRICAS_FIXTURE: SiglaMetricasResponse = {
   convocacaoStatusGeral: {
     items: [

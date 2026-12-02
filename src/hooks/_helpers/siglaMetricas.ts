@@ -6,12 +6,6 @@ const ROTA = "/api/sigla/metricas";
 
 const TENTATIVAS = 6;
 
-/**
- * Consulta única das métricas do SIGLA. Todos os hooks de card usam a mesma
- * chave, então o TanStack faz uma só requisição e cada hook recorta o seu
- * pedaço com `select`. Com o cache frio no BFF a rota responde 500 e o
- * retry pergunta de novo, com a mesma espera do GIPE.
- */
 export function useSiglaMetricasQuery<T>(
   systemName: string,
   select: (data: SiglaMetricasResponse) => T,

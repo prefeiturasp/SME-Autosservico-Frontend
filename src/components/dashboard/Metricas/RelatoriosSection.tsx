@@ -6,8 +6,6 @@ type Props = {
   readonly systemName?: string;
 };
 
-// "Exportados por formato" e "Total de downloads" ficam fora: o SIGLA não
-// registra o formato nem separa a visualização do download.
 export default function RelatoriosSection({ systemName }: Props) {
   return (
     <section className="mb-8">

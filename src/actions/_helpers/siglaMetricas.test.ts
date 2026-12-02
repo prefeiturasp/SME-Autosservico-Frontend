@@ -6,7 +6,6 @@ import { fetchMetricasSigla } from "./siglaMetricas";
 
 const mockBffGet = vi.mocked(bffGet);
 
-// Recorte do contrato de homologação (27/11/2026).
 const CONTRATO = {
   atualizado_em: "2026-11-27T13:05:41.120394+00:00",
   convocacao: { criadas: 49, em_andamento: 24, finalizadas: 2 },

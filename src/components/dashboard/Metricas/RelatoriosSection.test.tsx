@@ -16,19 +16,10 @@ vi.mock("./RelatoriosTotaisCard", () => ({
   ),
 }));
 
-vi.mock("./RelatoriosExportadosPorFormatoCard", () => ({
-  __esModule: true,
-  default: ({ systemName }: { systemName?: string }) => (
-    <div data-testid="relatorios-exportados-por-formato-card">
-      {systemName ?? ""}
-    </div>
-  ),
-}));
-
 import RelatoriosSection from "./RelatoriosSection";
 
 describe("<RelatoriosSection />", () => {
-  it("renderiza o título da seção e os 3 cards, propagando systemName", () => {
+  it("renderiza o título da seção e os 2 cards, propagando systemName", () => {
     render(<RelatoriosSection systemName="Sigla" />);
 
     expect(
@@ -41,7 +32,7 @@ describe("<RelatoriosSection />", () => {
       "Sigla",
     );
     expect(
-      screen.getByTestId("relatorios-exportados-por-formato-card"),
-    ).toHaveTextContent("Sigla");
+      screen.queryByTestId("relatorios-exportados-por-formato-card"),
+    ).not.toBeInTheDocument();
   });
 });

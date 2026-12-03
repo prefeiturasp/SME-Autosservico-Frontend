@@ -60,6 +60,7 @@ const SISTEMAS_COM_METRICAS = new Set([
     "Serap Estudantes",
     "GIPE",
     "Bens Físicos",
+    "Limpeza",
 ]);
 
 // Sistemas com property do Google Analytics configurada (GA_<SISTEMA>_*).

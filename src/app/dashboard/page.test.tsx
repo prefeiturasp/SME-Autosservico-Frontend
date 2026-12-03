@@ -634,7 +634,6 @@ describe("Dashboard page", () => {
     test.each([
         "Rolê Agroecológico",
         "Sigla",
-        "Limpeza",
     ])("não exibe a aba Métricas para %s, ainda sem integração", (nome) => {
         mockStoreState = {
             ...mockStoreState,
@@ -1025,6 +1024,24 @@ describe("Dashboard page", () => {
 
         expect(screen.getByTestId("bens-fisicos-section")).toHaveTextContent(
             "Bens Físicos",
+        );
+    });
+
+    test("exibe a aba Métricas com a seção do Limpeza quando o projeto ativo é o Limpeza", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: {
+                ...mockStoreState.activeProject,
+                nome: "Limpeza",
+            },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        expect(screen.getByTestId("limpeza-section")).toHaveTextContent(
+            "Limpeza",
         );
     });
 

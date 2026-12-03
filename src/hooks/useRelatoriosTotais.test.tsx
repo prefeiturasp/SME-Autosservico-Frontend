@@ -1,8 +1,11 @@
 import React from "react";
-import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRelatoriosTotais } from "./useRelatoriosTotais";
+import {
+  SIGLA_METRICAS_FIXTURE,
+  mockFetchSigla,
+} from "./_helpers/siglaMetricas.fixture";
 
 const createWrapper = () => {
   const Wrapper = ({ children }: { readonly children: React.ReactNode }) => {
@@ -17,36 +20,25 @@ const createWrapper = () => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  mockFetchSigla();
 });
 
 describe("useRelatoriosTotais", () => {
   it("não dispara fetch quando systemName é vazio", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useRelatoriosTotais({ systemName: "" }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => useRelatoriosTotais({ systemName: "" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isFetching).toBe(false));
     expect(result.current.data).toBeUndefined();
   });
 
-  it("retorna os itens mockados de totais de relatórios", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useRelatoriosTotais({ systemName: "Sigla" }),
-      { wrapper },
-    );
+  it("retorna os totais de relatórios vindo do BFF", async () => {
+    const { result } = renderHook(() => useRelatoriosTotais({ systemName: "Sigla" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(result.current.data?.items).toEqual([
-      { label: "Total de relatórios gerados", value: 2123, variant: "neutral" },
-      {
-        label: "Total de downloads de relatórios",
-        value: 6465,
-        variant: "neutral",
-      },
-    ]);
+    expect(result.current.data).toEqual(SIGLA_METRICAS_FIXTURE.relatoriosTotais);
   });
 });

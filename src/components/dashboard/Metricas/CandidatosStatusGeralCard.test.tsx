@@ -100,7 +100,7 @@ describe("<CandidatosStatusGeralCard />", () => {
           { label: "Pendentes de escolha", value: 42, variant: "warning" },
           { label: "Candidatos autorizados", value: 1720, variant: "neutral" },
           {
-            label: "Candidatos em lista específica",
+            label: "Candidatos não convocados",
             value: 186,
             variant: "normal",
           },

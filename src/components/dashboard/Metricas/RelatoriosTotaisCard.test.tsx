@@ -79,7 +79,7 @@ describe("<RelatoriosTotaisCard />", () => {
     expect(refetch).toHaveBeenCalledTimes(1);
   });
 
-  it("sucesso renderiza os itens mockados", () => {
+  it("sucesso renderiza o total de relatórios gerados", () => {
     mockQueryResult = {
       ...mockQueryResult,
       data: {
@@ -89,17 +89,12 @@ describe("<RelatoriosTotaisCard />", () => {
             value: 2123,
             variant: "neutral",
           },
-          {
-            label: "Total de downloads de relatórios",
-            value: 6465,
-            variant: "neutral",
-          },
         ],
       },
     };
     render(<RelatoriosTotaisCard systemName="Sigla" />);
 
     expect(screen.getByText("2.123")).toBeInTheDocument();
-    expect(screen.getByText("6.465")).toBeInTheDocument();
+    expect(screen.getByText("Total de relatórios gerados")).toBeInTheDocument();
   });
 });

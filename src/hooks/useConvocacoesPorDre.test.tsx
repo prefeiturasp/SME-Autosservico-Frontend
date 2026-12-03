@@ -1,8 +1,11 @@
 import React from "react";
-import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useConvocacoesPorDre } from "./useConvocacoesPorDre";
+import {
+  SIGLA_METRICAS_FIXTURE,
+  mockFetchSigla,
+} from "./_helpers/siglaMetricas.fixture";
 
 const createWrapper = () => {
   const Wrapper = ({ children }: { readonly children: React.ReactNode }) => {
@@ -17,36 +20,25 @@ const createWrapper = () => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  mockFetchSigla();
 });
 
 describe("useConvocacoesPorDre", () => {
   it("não dispara fetch quando systemName é vazio", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useConvocacoesPorDre({ systemName: "" }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => useConvocacoesPorDre({ systemName: "" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isFetching).toBe(false));
     expect(result.current.data).toBeUndefined();
   });
 
-  it("retorna as 8 DREs mockadas, com as 5 primeiras batendo com o Figma", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useConvocacoesPorDre({ systemName: "Sigla" }),
-      { wrapper },
-    );
+  it("retorna as escolhas por DRE vindo do BFF", async () => {
+    const { result } = renderHook(() => useConvocacoesPorDre({ systemName: "Sigla" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(result.current.data).toHaveLength(8);
-    expect(result.current.data?.slice(0, 5)).toEqual([
-      { label: "Butantã", value: 142 },
-      { label: "Capela do Socorro", value: 124 },
-      { label: "Freguesia/Brasilândia", value: 110 },
-      { label: "Guaianases", value: 96 },
-      { label: "Ipiranga", value: 88 },
-    ]);
+    expect(result.current.data).toEqual(SIGLA_METRICAS_FIXTURE.escolhasPorDre);
   });
 });

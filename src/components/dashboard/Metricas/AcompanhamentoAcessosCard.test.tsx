@@ -88,7 +88,7 @@ describe("<AcompanhamentoAcessosCard />", () => {
     const pontos = container.querySelectorAll("circle");
     expect(pontos[0]).toHaveAttribute("fill", "#970C0C");
     expect(pontos[1]).toHaveAttribute("fill", "#3B82F6");
-    expect(screen.getByTestId("y-tick")).toHaveTextContent("6 mil");
+    expect(screen.getByTestId("y-tick")).toHaveTextContent("6k");
     const tooltip = screen.getByTestId("chart-tooltip");
     expect(tooltip).toHaveTextContent("Pico máximo de acessos: 5.100");
     expect(tooltip).not.toHaveTextContent("Fila ativa");

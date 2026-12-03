@@ -633,7 +633,6 @@ describe("Dashboard page", () => {
 
     test.each([
         "Rolê Agroecológico",
-        "Sigla",
         "Limpeza",
     ])("não exibe a aba Métricas para %s, ainda sem integração", (nome) => {
         mockStoreState = {
@@ -646,6 +645,28 @@ describe("Dashboard page", () => {
         expect(
             screen.queryByRole("tab", { name: "Métricas" }),
         ).not.toBeInTheDocument();
+    });
+
+    test("exibe a aba Métricas para Sigla, com as 6 seções", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: { ...mockStoreState.activeProject, nome: "Sigla" },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        for (const secao of [
+            "convocacao-section",
+            "candidatos-section",
+            "vagas-section",
+            "escolhas-section",
+            "gestao-section",
+            "relatorios-section",
+        ]) {
+            expect(screen.getByTestId(secao)).toHaveTextContent("Sigla");
+        }
     });
 
     test("exibe a aba Métricas para Bens Físicos", () => {

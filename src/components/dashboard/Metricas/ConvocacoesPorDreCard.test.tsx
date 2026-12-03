@@ -72,7 +72,7 @@ describe("<ConvocacoesPorDreCard />", () => {
     render(<ConvocacoesPorDreCard systemName="Sigla" />);
 
     expect(
-      screen.getByText("Não foi possível carregar as convocações por DRE."),
+      screen.getByText("Não foi possível carregar as escolhas por DRE."),
     ).toBeInTheDocument();
 
     await userEvent.click(screen.getByTestId("retry-button"));

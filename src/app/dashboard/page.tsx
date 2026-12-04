@@ -61,6 +61,7 @@ const SISTEMAS_COM_METRICAS = new Set([
     "GIPE",
     "Bens Físicos",
     "Sigla",
+    "Limpeza",
 ]);
 
 // Sistemas com property do Google Analytics configurada (GA_<SISTEMA>_*).

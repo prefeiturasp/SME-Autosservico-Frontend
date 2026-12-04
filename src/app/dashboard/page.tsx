@@ -60,6 +60,7 @@ const SISTEMAS_COM_METRICAS = new Set([
     "Serap Estudantes",
     "GIPE",
     "Bens Físicos",
+    "Sigla",
     "Limpeza",
 ]);
 

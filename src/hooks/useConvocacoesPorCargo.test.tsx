@@ -1,8 +1,11 @@
 import React from "react";
-import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useConvocacoesPorCargo } from "./useConvocacoesPorCargo";
+import {
+  SIGLA_METRICAS_FIXTURE,
+  mockFetchSigla,
+} from "./_helpers/siglaMetricas.fixture";
 
 const createWrapper = () => {
   const Wrapper = ({ children }: { readonly children: React.ReactNode }) => {
@@ -17,36 +20,25 @@ const createWrapper = () => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  mockFetchSigla();
 });
 
 describe("useConvocacoesPorCargo", () => {
   it("não dispara fetch quando systemName é vazio", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useConvocacoesPorCargo({ systemName: "" }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => useConvocacoesPorCargo({ systemName: "" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isFetching).toBe(false));
     expect(result.current.data).toBeUndefined();
   });
 
-  it("retorna as 7 linhas mockadas, com as 5 primeiras batendo com o Figma", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useConvocacoesPorCargo({ systemName: "Sigla" }),
-      { wrapper },
-    );
+  it("retorna as convocações por cargo vindo do BFF", async () => {
+    const { result } = renderHook(() => useConvocacoesPorCargo({ systemName: "Sigla" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(result.current.data).toHaveLength(7);
-    expect(result.current.data?.slice(0, 5)).toEqual([
-      { label: "PROF.ENS.FUND.II E MED.-ARTES", value: 13 },
-      { label: "PROF.ENS.FUND.II E MED.-BIOLOGIA", value: 8 },
-      { label: "PROF.ENS.FUND.II E MED.-ED.FÍSICA", value: 8 },
-      { label: "PROF.ENS.FUND.II E MED.-MATEMATICA", value: 5 },
-      { label: "PROF.ENS.FUND.II E MED.-QUIMICA", value: 2 },
-    ]);
+    expect(result.current.data).toEqual(SIGLA_METRICAS_FIXTURE.convocacoesPorCargo);
   });
 });

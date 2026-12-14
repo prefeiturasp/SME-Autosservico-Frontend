@@ -12,5 +12,6 @@ export const SIDEBAR = {
     COGEP: '[data-testid="sidebar-button-cogep"]',
     COSERV: '[data-testid="sidebar-button-coserv"]',
     GIPE: '[data-testid="sidebar-button-gipe"]',
+    COPED: '[data-testid="sidebar-button-coped"]'
   }
 }

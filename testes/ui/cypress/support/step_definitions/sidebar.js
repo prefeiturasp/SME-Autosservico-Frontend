@@ -64,7 +64,8 @@ Then('devo visualizar todos os itens do menu do sidebar', () => {
     { locator: SIDEBAR.MENU.COPED, titulo: 'COPED' },
     { locator: SIDEBAR.MENU.COPLAN, titulo: 'COPLAN' },
     { locator: SIDEBAR.MENU.COTIC, titulo: 'COTIC' },
-    { locator: SIDEBAR.MENU.COGEP, titulo: 'COGEP' }
+    { locator: SIDEBAR.MENU.COGEP, titulo: 'COGEP' },
+    { locator: SIDEBAR.MENU.COPED, titulo: 'COPED' }
   ]
 
   itens.forEach(({ locator, titulo }) => {
@@ -85,7 +86,8 @@ When('clico no item {string} do sidebar', (item) => {
     COTIC: SIDEBAR.MENU.COTIC,
     COGEP: SIDEBAR.MENU.COGEP,
     COSERV: SIDEBAR.MENU.COSERV,
-    GIPE: SIDEBAR.MENU.GIPE
+    GIPE: SIDEBAR.MENU.GIPE,
+    COPED: SIDEBAR.MENU.COPED
   }
 
   const locator = mapa[item]
@@ -110,7 +112,8 @@ Then('o item {string} deve estar ativo no sidebar', (item) => {
     COTIC: SIDEBAR.MENU.COTIC,
     COGEP: SIDEBAR.MENU.COGEP,
     COSERV: SIDEBAR.MENU.COSERV,
-    GIPE: SIDEBAR.MENU.GIPE
+    GIPE: SIDEBAR.MENU.GIPE,
+    COPED: SIDEBAR.MENU.COPED
   }
 
   const locator = mapa[item]

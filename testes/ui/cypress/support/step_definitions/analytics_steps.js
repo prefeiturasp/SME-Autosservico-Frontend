@@ -6,6 +6,13 @@ const INDICADORES_ACESSO = [
   'Total de acessos ao sistema hoje'
 ]
 
+const INDICADORES_CONTROLE_ACESSO = [
+  'Limite de Conexões (sem fila)',
+  'Usuários conectados agora',
+  'Usuários em fila de espera',
+  'Tempo médio de espera na fila'
+]
+
 const STATUS_SORTEIOS = ['Cadastrados', 'Realizados', 'Ativos', 'Encerrados']
 const STATUS_OPORTUNIDADES = [
   'Oportunidades cadastradas',
@@ -19,6 +26,12 @@ const INDICADORES_BENS_FISICOS = [
   'Usuários únicos por dia',
   'Cadastro de bens',
   'Bens cadastrados por unidade administrativa'
+]
+
+const INDICADORES_MEDICOES = [
+  'Medições iniciais',
+  'Produtos Homologados',
+  'Empresas Terceirizadas'
 ]
 
 const localizarTitulo = (titulo) =>
@@ -83,6 +96,10 @@ Then('o sistema {string} deve estar selecionado', (sistema) => {
 
 Then('devo visualizar os indicadores de acesso', () => {
   INDICADORES_ACESSO.forEach(localizarTitulo)
+})
+
+Then('devo visualizar os indicadores de controle de acesso', () => {
+  INDICADORES_CONTROLE_ACESSO.forEach(localizarTitulo)
 })
 
 Then('cada indicador de acesso deve exibir um valor numérico', () => {
@@ -155,6 +172,10 @@ Then('devo visualizar os indicadores de oportunidades e recrutamento', () => {
 
 Then('devo visualizar os indicadores de bens físicos', () => {
   INDICADORES_BENS_FISICOS.forEach(localizarTitulo)
+})
+
+Then('devo visualizar os indicadores de medições', () => {
+  INDICADORES_MEDICOES.forEach(localizarTitulo)
 })
 
 Then('devo visualizar a tabela de bens cadastrados por unidade administrativa', () => {

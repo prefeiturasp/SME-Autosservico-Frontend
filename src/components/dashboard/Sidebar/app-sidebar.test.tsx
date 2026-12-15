@@ -167,7 +167,7 @@ describe("<AppSidebar />", () => {
         expect(acoes).toHaveClass("flex-row");
     });
 
-    it("libera COPED e COPLAN para quem tem outra coordenadoria no perfil", () => {
+    it("mostra só as coordenadorias do perfil, sem liberar COPED e COPLAN", () => {
         vi.mocked(useSession).mockReturnValueOnce({
             data: {
                 user: { perfis_por_sistema: [{ sistema: 1008, perfis: ["CODAE"] }] },
@@ -178,12 +178,12 @@ describe("<AppSidebar />", () => {
         renderWithSidebarProvider(<AppSidebar />);
 
         expect(screen.getByText("CODAE")).toBeInTheDocument();
-        expect(screen.getByText("COPED")).toBeInTheDocument();
-        expect(screen.getByText("COPLAN")).toBeInTheDocument();
+        expect(screen.queryByText("COPED")).not.toBeInTheDocument();
+        expect(screen.queryByText("COPLAN")).not.toBeInTheDocument();
         expect(screen.queryByText("ASCOM")).not.toBeInTheDocument();
     });
 
-    it("não libera coordenadorias enquanto a sessão carrega", () => {
+    it("não mostra coordenadorias enquanto a sessão carrega", () => {
         vi.mocked(useSession).mockReturnValueOnce({
             data: null,
             status: "loading",

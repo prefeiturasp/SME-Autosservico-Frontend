@@ -16,6 +16,7 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
+import { calcularTicksAcessos, formatarTickAcessos } from "./eixoAcessos";
 import GranularidadeAcessosSwitcher from "./GranularidadeAcessosSwitcher";
 import MetricasCardShell from "./MetricasCardShell";
 import MetricasErrorState from "./MetricasErrorState";
@@ -29,11 +30,8 @@ type Props = {
 const LINE_COLOR = "#3B82F6";
 const FILA_COLOR = "#970C0C";
 const TICK_COLOR = "#6B7280";
+const CHART_HEIGHT = 280;
 
-const compactFormatter = new Intl.NumberFormat("pt-BR", {
-    notation: "compact",
-    maximumFractionDigits: 1,
-});
 const numberFormatter = new Intl.NumberFormat("pt-BR");
 
 type DotProps = {
@@ -90,7 +88,7 @@ export default function AcompanhamentoAcessosCard({
             return <MetricasMessage>Selecione um projeto</MetricasMessage>;
         }
         if (isLoading) {
-            return <Skeleton className="h-[220px] w-full" />;
+            return <Skeleton className="h-[280px] w-full" />;
         }
         if (isError || !data) {
             return (
@@ -102,12 +100,14 @@ export default function AcompanhamentoAcessosCard({
         }
         // Série vazia = cache do BFF frio; o hook busca de novo a cada 5 s.
         if (data.pontos.length === 0) {
-            return <Skeleton className="h-[220px] w-full" />;
+            return <Skeleton className="h-[280px] w-full" />;
         }
+
+        const ticks = calcularTicksAcessos(data.pontos);
 
         return (
             <>
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={CHART_HEIGHT}>
                     <LineChart
                         data={data.pontos}
                         margin={{ top: 8, right: 16, left: 0 }}
@@ -122,11 +122,13 @@ export default function AcompanhamentoAcessosCard({
                         <YAxis
                             axisLine={false}
                             tickLine={false}
-                            width={40}
+                            width={48}
+                            ticks={ticks}
+                            domain={[0, ticks.at(-1) ?? 0]}
+                            interval={0}
+                            allowDecimals={false}
                             tick={{ fontSize: 12, fill: TICK_COLOR }}
-                            tickFormatter={(valor: number) =>
-                                compactFormatter.format(valor)
-                            }
+                            tickFormatter={formatarTickAcessos}
                         />
                         <Tooltip content={<TooltipConteudo />} />
                         <Line

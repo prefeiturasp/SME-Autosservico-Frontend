@@ -10,6 +10,8 @@ export const SIDEBAR = {
     COPLAN: '[data-testid="sidebar-button-coplan"]',
     COTIC: '[data-testid="sidebar-button-cotic"]',
     COGEP: '[data-testid="sidebar-button-cogep"]',
+    COSERV: '[data-testid="sidebar-button-coserv"]',
     GIPE: '[data-testid="sidebar-button-gipe"]',
+    COPED: '[data-testid="sidebar-button-coped"]'
   }
 }

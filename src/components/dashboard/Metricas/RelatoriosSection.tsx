@@ -1,5 +1,4 @@
 import MetricasSectionHeader from "./MetricasSectionHeader";
-import RelatoriosExportadosPorFormatoCard from "./RelatoriosExportadosPorFormatoCard";
 import RelatoriosGeradosCard from "./RelatoriosGeradosCard";
 import RelatoriosTotaisCard from "./RelatoriosTotaisCard";
 
@@ -15,7 +14,6 @@ export default function RelatoriosSection({ systemName }: Props) {
         <RelatoriosGeradosCard systemName={systemName} />
         <div className="grid grid-cols-2 gap-4">
           <RelatoriosTotaisCard systemName={systemName} />
-          <RelatoriosExportadosPorFormatoCard systemName={systemName} />
         </div>
       </div>
     </section>

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFechamentos } from "./useFechamentos";
+import { mockFetchLimpeza } from "./_helpers/limpezaMetricas.fixture";
 
 const createWrapper = () => {
   const Wrapper = ({ children }: { readonly children: React.ReactNode }) => {
@@ -17,6 +18,7 @@ const createWrapper = () => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  mockFetchLimpeza();
 });
 
 describe("useFechamentos", () => {
@@ -30,7 +32,7 @@ describe("useFechamentos", () => {
     expect(result.current.data).toBeUndefined();
   });
 
-  it("retorna os itens mockados de fechamentos", async () => {
+  it("monta os itens de fechamentos com os dados do BFF", async () => {
     const wrapper = createWrapper();
     const { result } = renderHook(
       () => useFechamentos({ systemName: "Limpeza" }),

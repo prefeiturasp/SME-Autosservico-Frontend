@@ -6,12 +6,32 @@ const INDICADORES_ACESSO = [
   'Total de acessos ao sistema hoje'
 ]
 
+const INDICADORES_CONTROLE_ACESSO = [
+  'Limite de Conexões (sem fila)',
+  'Usuários conectados agora',
+  'Usuários em fila de espera',
+  'Tempo médio de espera na fila'
+]
+
 const STATUS_SORTEIOS = ['Cadastrados', 'Realizados', 'Ativos', 'Encerrados']
 const STATUS_OPORTUNIDADES = [
   'Oportunidades cadastradas',
   'CVs cadastrados',
   'Inscrições realizadas',
   'Contratações efetivadas'
+]
+
+const INDICADORES_BENS_FISICOS = [
+  'Usuários com acesso ativo',
+  'Usuários únicos por dia',
+  'Cadastro de bens',
+  'Bens cadastrados por unidade administrativa'
+]
+
+const INDICADORES_MEDICOES = [
+  'Medições iniciais',
+  'Produtos Homologados',
+  'Empresas Terceirizadas'
 ]
 
 const localizarTitulo = (titulo) =>
@@ -76,6 +96,10 @@ Then('o sistema {string} deve estar selecionado', (sistema) => {
 
 Then('devo visualizar os indicadores de acesso', () => {
   INDICADORES_ACESSO.forEach(localizarTitulo)
+})
+
+Then('devo visualizar os indicadores de controle de acesso', () => {
+  INDICADORES_CONTROLE_ACESSO.forEach(localizarTitulo)
 })
 
 Then('cada indicador de acesso deve exibir um valor numérico', () => {
@@ -144,4 +168,23 @@ Then('devo visualizar o filtro de mês na tabela {string}', (titulo) => {
 
 Then('devo visualizar os indicadores de oportunidades e recrutamento', () => {
   STATUS_OPORTUNIDADES.forEach(localizarTitulo)
+})
+
+Then('devo visualizar os indicadores de bens físicos', () => {
+  INDICADORES_BENS_FISICOS.forEach(localizarTitulo)
+})
+
+Then('devo visualizar os indicadores de medições', () => {
+  INDICADORES_MEDICOES.forEach(localizarTitulo)
+})
+
+Then('devo visualizar a tabela de bens cadastrados por unidade administrativa', () => {
+  localizarTitulo('Bens cadastrados por unidade administrativa')
+  cy.contains('thead', 'Unidade administrativa', { timeout: 20000 })
+    .should('be.visible')
+  cy.contains('thead', 'Bens cadastrados', { timeout: 20000 })
+    .should('be.visible')
+  cy.get('tbody tr', { timeout: 20000 })
+    .filter(':visible')
+    .should('have.length.at.least', 1)
 })

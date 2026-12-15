@@ -17,15 +17,15 @@ export default function ConvocacoesPorDreCard({ systemName, className }: Props) 
 
   return (
     <MetricasTableCard
-      title="Convocações por DRE"
+      title="Escolhas por DRE"
       systemName={systemName}
       isLoading={isLoading || isFetching}
       isError={isError}
       onRetry={() => refetch()}
-      errorMessage="Não foi possível carregar as convocações por DRE."
+      errorMessage="Não foi possível carregar as escolhas por DRE."
       rows={data}
       firstColumnLabel="DRE"
-      secondColumnLabel="Convocações"
+      secondColumnLabel="Escolhas"
       initialVisibleRows={INITIAL_VISIBLE_ROWS}
       expandLabel="Ver mais DREs"
       collapseLabel="Ver menos DREs"

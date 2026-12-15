@@ -633,8 +633,6 @@ describe("Dashboard page", () => {
 
     test.each([
         "Rolê Agroecológico",
-        "Sigla",
-        "Limpeza",
     ])("não exibe a aba Métricas para %s, ainda sem integração", (nome) => {
         mockStoreState = {
             ...mockStoreState,
@@ -646,6 +644,46 @@ describe("Dashboard page", () => {
         expect(
             screen.queryByRole("tab", { name: "Métricas" }),
         ).not.toBeInTheDocument();
+    });
+
+    test("exibe a aba Métricas para Sigla, com as 6 seções", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: { ...mockStoreState.activeProject, nome: "Sigla" },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        for (const secao of [
+            "convocacao-section",
+            "candidatos-section",
+            "vagas-section",
+            "escolhas-section",
+            "gestao-section",
+            "relatorios-section",
+        ]) {
+            expect(screen.getByTestId(secao)).toHaveTextContent("Sigla");
+        }
+    });
+
+    test("exibe a aba Métricas para Bens Físicos", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: {
+                ...mockStoreState.activeProject,
+                nome: "Bens Físicos",
+            },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        expect(screen.getByTestId("bens-fisicos-section")).toHaveTextContent(
+            "Bens Físicos",
+        );
     });
 
     test("exibe a aba Métricas com os cards mockados quando o projeto ativo é o SigPAE", () => {
@@ -1007,6 +1045,24 @@ describe("Dashboard page", () => {
 
         expect(screen.getByTestId("bens-fisicos-section")).toHaveTextContent(
             "Bens Físicos",
+        );
+    });
+
+    test("exibe a aba Métricas com a seção do Limpeza quando o projeto ativo é o Limpeza", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: {
+                ...mockStoreState.activeProject,
+                nome: "Limpeza",
+            },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        expect(screen.getByTestId("limpeza-section")).toHaveTextContent(
+            "Limpeza",
         );
     });
 

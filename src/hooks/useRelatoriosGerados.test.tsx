@@ -1,8 +1,11 @@
 import React from "react";
-import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRelatoriosGerados } from "./useRelatoriosGerados";
+import {
+  SIGLA_METRICAS_FIXTURE,
+  mockFetchSigla,
+} from "./_helpers/siglaMetricas.fixture";
 
 const createWrapper = () => {
   const Wrapper = ({ children }: { readonly children: React.ReactNode }) => {
@@ -17,39 +20,25 @@ const createWrapper = () => {
 
 beforeEach(() => {
   vi.restoreAllMocks();
+  mockFetchSigla();
 });
 
 describe("useRelatoriosGerados", () => {
   it("não dispara fetch quando systemName é vazio", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useRelatoriosGerados({ systemName: "" }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => useRelatoriosGerados({ systemName: "" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isFetching).toBe(false));
     expect(result.current.data).toBeUndefined();
   });
 
-  it("retorna os 10 itens mockados de relatórios gerados", async () => {
-    const wrapper = createWrapper();
-    const { result } = renderHook(
-      () => useRelatoriosGerados({ systemName: "Sigla" }),
-      { wrapper },
-    );
+  it("retorna os relatórios gerados por tipo vindo do BFF", async () => {
+    const { result } = renderHook(() => useRelatoriosGerados({ systemName: "Sigla" }), {
+      wrapper: createWrapper(),
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(result.current.data?.items).toHaveLength(10);
-    expect(result.current.data?.items[0]).toEqual({
-      label: "Laudas de Vagas",
-      value: 412,
-      variant: "neutral",
-    });
-    expect(result.current.data?.items[9]).toEqual({
-      label: "Listas de Candidatos por Sessão",
-      value: 298,
-      variant: "neutral",
-    });
+    expect(result.current.data).toEqual(SIGLA_METRICAS_FIXTURE.relatoriosGerados);
   });
 });

@@ -22,6 +22,7 @@ type Props = {
   readonly trendLabel?: string;
   readonly comparison?: string;
   readonly badge?: React.ReactNode;
+  readonly footer?: React.ReactNode;
   readonly className?: string;
 };
 
@@ -39,6 +40,7 @@ export default function MetricCard({
   trendLabel,
   comparison,
   badge,
+  footer,
   className,
 }: Props) {
   const renderContent = () => {
@@ -88,6 +90,7 @@ export default function MetricCard({
             <span className="text-sm text-muted-foreground">{comparison}</span>
           )}
         </div>
+        {footer}
       </>
     );
   };

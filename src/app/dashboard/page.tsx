@@ -11,6 +11,7 @@ import AgendamentosRolesSection from "@/components/dashboard/Metricas/Agendament
 import AlimentacaoTerceirizadaSection from "@/components/dashboard/Metricas/AlimentacaoTerceirizadaSection";
 import BensFisicosSection from "@/components/dashboard/Metricas/BensFisicosSection";
 import CandidatosSection from "@/components/dashboard/Metricas/CandidatosSection";
+import ConectaFormacaoSection from "@/components/dashboard/Metricas/ConectaFormacaoSection";
 import ConvocacaoSection from "@/components/dashboard/Metricas/ConvocacaoSection";
 import DistribuicaoSection from "@/components/dashboard/Metricas/DistribuicaoSection";
 import EscolhasSection from "@/components/dashboard/Metricas/EscolhasSection";
@@ -62,6 +63,7 @@ const SISTEMAS_COM_METRICAS = new Set([
     "Bens Físicos",
     "Sigla",
     "Limpeza",
+    "Conecta Formação",
 ]);
 
 // Sistemas com property do Google Analytics configurada (GA_<SISTEMA>_*).
@@ -193,6 +195,9 @@ export default function Dashboard() {
             </>
         ),
         Limpeza: <LimpezaSection systemName={projectName} />,
+        "Conecta Formação": (
+            <ConectaFormacaoSection systemName={projectName} />
+        ),
     };
 
     useEffect(() => {

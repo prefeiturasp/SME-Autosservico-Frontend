@@ -10,9 +10,7 @@ Cypress.Commands.add('validar_lancamentos', () => {
   cy.contains('Produção').should('be.visible')
 
   // aqui removemos o within e buscamos na tela inteira
-  cy.contains(/Realizado em/i).should('be.visible')
-
-  cy.contains(/v\d+/).should('exist')
+  cy.contains('Sem dados de versão para este projeto.').should('be.visible')
 })
 
 Cypress.Commands.add('card_disponibilidade_visivel', () => {

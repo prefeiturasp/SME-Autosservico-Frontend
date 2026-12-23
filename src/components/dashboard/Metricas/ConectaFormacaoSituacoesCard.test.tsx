@@ -58,11 +58,11 @@ describe("<ConectaFormacaoSituacoesCard />", () => {
     expect(screen.getByText("Confirmada: 11.410")).toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Maior concentração atual" }),
-    ).toHaveAttribute("aria-valuenow", "66");
+    ).toHaveAttribute("value", "66");
     expect(screen.getByText("Transferida: 241")).toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Menor concentração atual" }),
-    ).toHaveAttribute("aria-valuenow", "1");
+    ).toHaveAttribute("value", "1");
   });
 
   it("lista as situações na ordem recebida, com quantidade e percentual", () => {

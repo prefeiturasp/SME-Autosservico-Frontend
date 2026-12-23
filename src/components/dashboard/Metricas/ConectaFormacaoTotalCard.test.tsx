@@ -58,7 +58,7 @@ describe("<ConectaFormacaoTotalCard />", () => {
     expect(screen.getByText("4,92%")).toBeInTheDocument();
     expect(
       screen.getByRole("progressbar", { name: "Representatividade no total" }),
-    ).toHaveAttribute("aria-valuenow", "5");
+    ).toHaveAttribute("value", "5");
     expect(screen.getByText("Total histórico:")).toBeInTheDocument();
     expect(screen.getByText("711")).toBeInTheDocument();
   });

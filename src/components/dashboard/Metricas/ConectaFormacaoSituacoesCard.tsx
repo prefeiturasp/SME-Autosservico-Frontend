@@ -158,19 +158,22 @@ export default function ConectaFormacaoSituacoesCard({
       );
     }
 
+    const [maior] = situacoes;
+    const menor = situacoes.at(-1) ?? maior;
+
     return (
       <div className="space-y-4">
         <div className="grid grid-cols-3 gap-4">
           {totalBox}
           <Concentracao
-            situacao={situacoes[0]}
+            situacao={maior}
             total={total}
             legenda="Maior concentração atual"
             texto="text-[#075A3E]"
             cor="bg-[#075A3E]"
           />
           <Concentracao
-            situacao={situacoes[situacoes.length - 1]}
+            situacao={menor}
             total={total}
             legenda="Menor concentração atual"
             texto="text-[#92600A]"

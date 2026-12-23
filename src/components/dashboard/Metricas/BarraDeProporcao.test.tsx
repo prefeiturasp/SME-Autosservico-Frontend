@@ -7,8 +7,8 @@ describe("<BarraDeProporcao />", () => {
   it("expõe o percentual como barra de progresso", () => {
     render(<BarraDeProporcao percentual={66.2} rotulo="Confirmada" />);
     const barra = screen.getByRole("progressbar", { name: "Confirmada" });
-    expect(barra).toHaveAttribute("aria-valuenow", "66");
-    expect(barra.firstElementChild).toHaveStyle({ width: "66.2%" });
+    expect(barra).toHaveAttribute("value", "66");
+    expect(barra.nextElementSibling).toHaveStyle({ width: "66.2%" });
   });
 
   it.each([
@@ -16,7 +16,7 @@ describe("<BarraDeProporcao />", () => {
     [140, "100%"],
   ])("limita %s a %s", (percentual, largura) => {
     render(<BarraDeProporcao percentual={percentual} rotulo="Limite" />);
-    expect(screen.getByRole("progressbar").firstElementChild).toHaveStyle({
+    expect(screen.getByRole("progressbar").nextElementSibling).toHaveStyle({
       width: largura,
     });
   });

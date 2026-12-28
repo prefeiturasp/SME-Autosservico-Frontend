@@ -14,6 +14,7 @@ const FILTRAR_POR_OPTIONS: ReadonlyArray<Option> = [
 type Props = {
     readonly value: SigEscolaFiltroModo;
     readonly onChange: (next: SigEscolaFiltroModo) => void;
+    readonly labels?: Partial<Record<SigEscolaFiltroModo, string>>;
     readonly className?: string;
     readonly name?: string;
     readonly id?: string;
@@ -22,6 +23,7 @@ type Props = {
 export default function FiltrarPorSwitcher({
     value,
     onChange,
+    labels,
     className,
     name = "filtrar-por",
     id,
@@ -55,7 +57,7 @@ export default function FiltrarPorSwitcher({
                             onChange={() => onChange(option.value)}
                             className="sr-only"
                         />
-                        {option.label}
+                        {labels?.[option.value] ?? option.label}
                     </label>
                 );
             })}

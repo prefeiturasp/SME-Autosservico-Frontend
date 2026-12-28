@@ -14,6 +14,23 @@ describe("FiltrarPorSwitcher", () => {
     ).toBeInTheDocument();
   });
 
+  it("troca os rótulos quando a tela informa os seus", () => {
+    render(
+      <FiltrarPorSwitcher
+        value="periodo"
+        onChange={vi.fn()}
+        labels={{ periodo: "Período predefinido" }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("radio", { name: "Período predefinido" }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("radio", { name: "Intervalo de datas" }),
+    ).toBeInTheDocument();
+  });
+
   it("marca a opção selecionada como checked", () => {
     render(<FiltrarPorSwitcher value="intervalo" onChange={vi.fn()} />);
 

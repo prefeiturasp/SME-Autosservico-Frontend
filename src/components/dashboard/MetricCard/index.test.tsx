@@ -93,4 +93,26 @@ describe("<MetricCard />", () => {
     expect(screen.getByText("Erro")).toBeInTheDocument();
     expect(screen.queryByTestId("retry-button")).not.toBeInTheDocument();
   });
+
+  it("renderiza o rodapé só junto com o valor", () => {
+    const { rerender } = render(
+      <MetricCard
+        title="Indicador"
+        systemName="SigPAE"
+        value="35"
+        footer={<p>Total histórico</p>}
+      />
+    );
+    expect(screen.getByText("Total histórico")).toBeInTheDocument();
+
+    rerender(
+      <MetricCard
+        title="Indicador"
+        systemName="SigPAE"
+        isLoading
+        footer={<p>Total histórico</p>}
+      />
+    );
+    expect(screen.queryByText("Total histórico")).not.toBeInTheDocument();
+  });
 });

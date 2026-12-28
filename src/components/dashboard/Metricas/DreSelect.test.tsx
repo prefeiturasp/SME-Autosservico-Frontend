@@ -49,6 +49,20 @@ describe("<DreSelect />", () => {
     expect(screen.getAllByRole("option")).toHaveLength(14);
   });
 
+  it("usa as DREs recebidas, mantendo a opção 'Todas as DREs'", () => {
+    render(
+      <DreSelect
+        value="all"
+        onChange={vi.fn()}
+        options={[{ value: "108200", label: "DRE Campo Limpo" }]}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole("option").map((opcao) => opcao.textContent),
+    ).toEqual(["Todas as DREs", "DRE Campo Limpo"]);
+  });
+
   it("mostra o valor selecionado", () => {
     render(<DreSelect value="108100" onChange={vi.fn()} />);
     expect(screen.getByTestId("select-native")).toHaveValue("108100");

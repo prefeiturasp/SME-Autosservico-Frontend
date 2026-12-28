@@ -417,6 +417,13 @@ vi.mock("@/components/dashboard/Metricas/LimpezaSection", () => ({
     ),
 }));
 
+vi.mock("@/components/dashboard/Metricas/ConectaFormacaoSection", () => ({
+    __esModule: true,
+    default: ({ systemName }: { systemName?: string }) => (
+        <div data-testid="conecta-formacao-section">{systemName ?? ""}</div>
+    ),
+}));
+
 describe("Dashboard page", () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -1064,6 +1071,25 @@ describe("Dashboard page", () => {
         expect(screen.getByTestId("limpeza-section")).toHaveTextContent(
             "Limpeza",
         );
+    });
+
+    test("exibe a aba Métricas com a seção do Conecta Formação quando o projeto ativo é o Conecta Formação", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeProject: {
+                ...mockStoreState.activeProject,
+                nome: "Conecta Formação",
+            },
+        };
+
+        render(withClient(<Dashboard />));
+
+        fireEvent.click(screen.getByRole("tab", { name: "Métricas" }));
+
+        expect(
+            screen.getByTestId("conecta-formacao-section"),
+        ).toHaveTextContent("Conecta Formação");
+        expect(screen.queryByTestId("limpeza-section")).not.toBeInTheDocument();
     });
 
     test("exibe a aba Métricas com o resumo e as seções do GIPE quando o projeto ativo é o GIPE", () => {

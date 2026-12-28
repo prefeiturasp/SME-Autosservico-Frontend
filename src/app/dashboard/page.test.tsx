@@ -473,6 +473,38 @@ describe("Dashboard page", () => {
         );
     });
 
+    test("Portal de Talentos e Oportunidades usa o Operacional da Intranet, sem Métricas e Analytics", () => {
+        mockStoreState = {
+            ...mockStoreState,
+            activeItem: { title: "ASCOM" },
+            activeProject: {
+                nome: "Portal de Talentos e Oportunidades",
+                zabbixQueryFrontend: "PRD - Intranet",
+                jenkinsSubprojects: [
+                    { label: "INTRANET", key: "INTRANET/php-fpm-prod" },
+                ],
+            },
+        };
+
+        render(withClient(<Dashboard />));
+
+        expect(screen.getByTestId("releases-Lançamentos")).toHaveTextContent(
+            "Intranet::1",
+        );
+        expect(screen.getByTestId("database-status-card")).toHaveTextContent(
+            "Intranet",
+        );
+        expect(screen.getByTestId("producao-Frontend")).toHaveTextContent(
+            "PRD - Intranet",
+        );
+        expect(
+            screen.queryByRole("tab", { name: "Métricas" }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.queryByRole("tab", { name: "Analytics" }),
+        ).not.toBeInTheDocument();
+    });
+
     test("não exibe a aba Saúde do deploy", () => {
         mockStoreState = {
             ...mockStoreState,

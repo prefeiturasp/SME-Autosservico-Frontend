@@ -90,6 +90,20 @@ describe("getSistemasPorSquad", () => {
         expect(intranet?.jenkinsSubprojects).toEqual([{ label: "INTRANET", key: "INTRANET/php-fpm-prod" }]);
     });
 
+    it("Portal de Talentos e Oportunidades reaproveita ambiente, releases e Sonar da Intranet", () => {
+        const sistemas = getSistemasPorSquad("ASCOM");
+        const intranet = sistemas.find((s) => s.nome === "Intranet");
+        const portal = sistemas.find((s) => s.nome === "Portal de Talentos e Oportunidades");
+
+        expect(portal).toBeDefined();
+        expect(portal?.zabbixQueryFrontend).toBe(intranet?.zabbixQueryFrontend);
+        expect(portal?.zabbixQueryFrontendHomolog).toBe(intranet?.zabbixQueryFrontendHomolog);
+        expect(portal?.zabbixQueryJenkinsJob).toBe(intranet?.zabbixQueryJenkinsJob);
+        expect(portal?.azureDevopsProjectName).toBe(intranet?.azureDevopsProjectName);
+        expect(portal?.jenkinsSubprojects).toEqual([{ label: "INTRANET", key: "INTRANET/php-fpm-prod" }]);
+        expect(portal?.sonarProjectKey).toBe("SME-INTRANET");
+    });
+
     it("inclui subprojeto para Portal CEU (php-fpm-prod)", () => {
         const sistemas = getSistemasPorSquad("ASCOM");
         const portal = sistemas.find((s) => s.nome === "Portal CEU");

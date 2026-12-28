@@ -1,5 +1,6 @@
 import type { JenkinsSubproject } from "@/types/jenkinsSubproject";
 import { Sistema } from "./schema"; // Importando o tipo do schema
+import { getSistemaOperacional } from "./sistemaOperacional";
 
 type SistemaConfig = {
     id: string;
@@ -29,6 +30,8 @@ const squads: Record<string, Sistema[]> = {
     ASCOM: [
         makeSistema({ id: "5", nome: "Intranet", frontend: "PRD - Intranet", frontendHomolog: "HOM - Intranet", job: "SME-Intranet/master", azure: "ASCOM - Comunicação" }),
         makeSistema({ id: "2", nome: "Portal CEU", frontend: "PRD - Portal CEU", frontendHomolog: "HOM - Portal CEU", job: "SME-PortalCEU/master", azure: "COCEU" }),
+        // Módulo da Intranet: mesmo ambiente, job e projeto no Azure.
+        makeSistema({ id: "22", nome: "Portal de Talentos e Oportunidades", frontend: "PRD - Intranet", frontendHomolog: "HOM - Intranet", job: "SME-Intranet/master", azure: "ASCOM - Comunicação" }),
         makeSistema({ id: "1", nome: "Portal Educação", frontend: "PRD - Educacao", frontendHomolog: "HOM - Educacao", job: "SME-PortalEducacao/master", azure: "ASCOM - Comunicação" }),
     ],
     CODAE: [
@@ -222,9 +225,12 @@ function getSonarProjectKeyForProject(squadName: string, projectName: string): s
 
 export function getSistemasPorSquad(squadName: string): Sistema[] {
     const sistemas = squads[squadName] ?? [];
-    return sistemas.map((sistema) => ({
-        ...sistema,
-        jenkinsSubprojects: getJenkinsSubprojectsForProject(squadName, sistema.nome),
-        sonarProjectKey: getSonarProjectKeyForProject(squadName, sistema.nome),
-    }));
+    return sistemas.map((sistema) => {
+        const nomeOperacional = getSistemaOperacional(sistema.nome);
+        return {
+            ...sistema,
+            jenkinsSubprojects: getJenkinsSubprojectsForProject(squadName, nomeOperacional),
+            sonarProjectKey: getSonarProjectKeyForProject(squadName, nomeOperacional),
+        };
+    });
 }

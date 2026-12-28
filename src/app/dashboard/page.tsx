@@ -36,6 +36,7 @@ import PeakHoursChart from "@/components/dashboard/PeakHoursChart";
 import PeakUsageTodayCard from "@/components/dashboard/PeakUsageTodayCard";
 import Releases from "@/components/dashboard/Releases";
 import Filas from "@/components/dashboard/SaudeDosServidores/Filas";
+import { getSistemaOperacional } from "@/components/dashboard/SelectSistemas/sistemaOperacional";
 import UsersByPageCard from "@/components/dashboard/UsersByPageCard";
 import UsersWithAccessCard from "@/components/dashboard/UsersWithAccessCard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -105,6 +106,8 @@ export default function Dashboard() {
     const setActiveTab = useDashboardStore((state) => state.setActiveTab);
     const activePeriod = useDashboardStore((state) => state.activePeriod);
     const projectName = activeProject?.nome?.trim() ?? "";
+    // Nome usado pelos cards do Operacional que buscam dados pelo sistema.
+    const operacionalProjectName = getSistemaOperacional(projectName);
     const projectNameFrontEnd =
         activeProject?.zabbixQueryFrontend?.trim() ?? "";
     const projectNameFrontEndHomolog =
@@ -236,11 +239,11 @@ export default function Dashboard() {
                             className="col-span-2"
                         >
                             <Releases
-                                project={projectName}
+                                project={operacionalProjectName}
                                 subprojects={jenkinsSubprojects}
                             />
                         </div>
-                        <UsersWithAccessCard systemName={projectName} />
+                        <UsersWithAccessCard systemName={operacionalProjectName} />
                     </div>
                     <div className="grid grid-cols-3 gap-4 mb-4">
                         <CardWrapperInfoAmbientes
@@ -337,7 +340,7 @@ export default function Dashboard() {
                             }
                         >
                             <DatabaseStatusCard
-                                systemName={projectName}
+                                systemName={operacionalProjectName}
                                 className="bg-[#F5F5F5] p-3"
                             />
                         </CardWrapperInfoAmbientes>
@@ -357,7 +360,7 @@ export default function Dashboard() {
                     >
                         <AzureDevOpsBacklog
                             className="p-[2px]"
-                            project={projectName}
+                            project={operacionalProjectName}
                         />
                     </FullWidthSection>
                 </TabsContent>

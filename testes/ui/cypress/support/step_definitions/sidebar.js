@@ -86,8 +86,7 @@ When('clico no item {string} do sidebar', (item) => {
     COTIC: SIDEBAR.MENU.COTIC,
     COGEP: SIDEBAR.MENU.COGEP,
     COSERV: SIDEBAR.MENU.COSERV,
-    GIPE: SIDEBAR.MENU.GIPE,
-    COPED: SIDEBAR.MENU.COPED
+    GIPE: SIDEBAR.MENU.GIPE
   }
 
   const locator = mapa[item]
